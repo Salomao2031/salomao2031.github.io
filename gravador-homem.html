@@ -250,13 +250,29 @@ async function diagnostico(){
   return false;
 }
 
+/* No iOS o resume() pode NUNCA resolver quando o gesto já expirou
+   (depois de um await). Aqui damos 1,2 s: se não voltar, seguimos e
+   tentamos de novo no toque seguinte — em vez de travar a tela. */
+function acorda(){
+  if(!S.ctx || S.ctx.state === "running") return Promise.resolve();
+  return Promise.race([
+    S.ctx.resume().catch(() => {}),
+    new Promise(r => setTimeout(r, 1200))
+  ]);
+}
+
 /* ================= fluxo ================= */
 async function escolhePerfil(id){
   const r = await pedeMicrofone();
   if(r.erro){ $("#diag").innerHTML = '<div class="aviso erro">' + r.erro + '</div>'; return; }
   S.stream = r.stream;
-  S.ctx = new (window.AudioContext || window.webkitAudioContext)({sampleRate:22050});
-  if(S.ctx.state === "suspended") await S.ctx.resume();
+  try{
+    S.ctx = new (window.AudioContext || window.webkitAudioContext)({sampleRate:22050});
+  }catch(e){
+    // Safari antigo pode recusar a taxa pedida: usa a do sistema.
+    S.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  await acorda();
 
   S.perfil = id;
   const chaves = await dbChaves();
@@ -324,7 +340,7 @@ async function iniciaGravacao(){
     $("#dica").className = "dica e";
     return;
   }
-  if(S.ctx.state === "suspended") await S.ctx.resume();
+  if(S.ctx.state === "suspended") await acorda();
 
   S.pedacos = [];
   S.gravando = true;

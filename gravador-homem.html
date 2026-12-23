@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mainumby · Gravação de voz</title>
+<style>
+:root{
+  --bg:#0f1216;--panel:#171c22;--panel2:#1e252d;--line:#2a333d;
+  --tx:#e8eef5;--tx2:#9aa8b8;--ac:#3ba55d;--rec:#d9444e;--warn:#e0a03a;
+  --d:12px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--tx);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+header{display:flex;align-items:center;gap:var(--d);padding:var(--d) 16px;
+  border-bottom:1px solid var(--line);background:var(--panel);flex:0 0 auto}
+header h1{font-size:15px;margin:0;font-weight:600}
+header .p{margin-left:auto;font-size:13px;color:var(--tx2);font-variant-numeric:tabular-nums}
+main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.tela{padding:24px 16px;max-width:680px;margin:0 auto}
+h2{font-size:20px;margin:0 0 6px}
+.sub{color:var(--tx2);font-size:14px;margin:0 0 20px}
+.perfis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:560px){.perfis{grid-template-columns:repeat(5,1fr)}}
+.pf{background:var(--panel2);border:1px solid var(--line);border-radius:12px;
+  padding:14px 8px;text-align:center;cursor:pointer;font-size:14px;color:var(--tx)}
+.pf:hover{border-color:var(--ac)}
+.pf b{display:block;font-size:22px;margin-bottom:2px}
+.pf span{font-size:11px;color:var(--tx2)}
+.aviso{margin-top:18px;padding:12px 14px;background:#1a1f26;border-left:3px solid var(--warn);
+  border-radius:6px;font-size:13px;color:var(--tx2)}
+.erro{border-left-color:var(--rec);color:#f3b4b8}
+.ok{border-left-color:var(--ac);color:#a8e0bb}
+#grava{display:none;padding:20px 16px;max-width:720px;margin:0 auto;
+  flex-direction:column;gap:14px}
+#grava.on{display:flex}
+.cartao{background:var(--panel2);border:1px solid var(--line);border-radius:16px;
+  padding:28px 16px;text-align:center}
+.txt{font-size:clamp(28px,8vw,52px);font-weight:600;line-height:1.15;
+  letter-spacing:-.5px;overflow-wrap:break-word}
+.txt.par{font-size:clamp(22px,5.5vw,34px)}
+.tipo{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;
+  color:var(--tx2);margin-bottom:10px}
+.obs{color:var(--tx2);font-size:14px;margin-top:8px}
+.alt{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.alt .txt{font-size:clamp(20px,4.5vw,28px);color:#cfe0d4}
+.cont{font-size:12px;color:var(--tx2);margin-top:14px}
+.vu{height:6px;background:#0d1116;border-radius:3px;margin-top:14px;overflow:hidden}
+.vu i{display:block;height:100%;width:0;background:var(--ac);transition:width .06s}
+.linha{display:flex;gap:10px;align-items:center}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:14px 20px;
+  cursor:pointer;background:var(--ac);color:#06210f}
+button:hover{filter:brightness(1.08)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.sec{background:var(--panel2);color:var(--tx);border:1px solid var(--line)}
+button.grav{background:var(--rec);color:#fff;flex:1;font-size:17px}
+button.grav.on{animation:pulso 1.1s infinite}
+@keyframes pulso{50%{filter:brightness(1.25)}}
+.dica{font-size:13px;min-height:20px;color:var(--tx2)}
+.dica.e{color:#f3b4b8}
+.dica.o{color:#a8e0bb}
+.prog{height:5px;background:#0d1116;border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--ac)}
+.rodape{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--tx2)}
+.selo{background:var(--panel2);border:1px solid var(--line);border-radius:8px;
+  padding:4px 10px}
+code{background:#0d1116;padding:2px 6px;border-radius:5px;font-size:13px;color:#7fd99a}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mainumby · Gravação de voz masculina</h1>
+  <div class="p" id="cabP"></div>
+</header>
+
+<main>
+  <!-- escolha da voz -->
+  <div class="tela" id="inicio">
+    <h2>Gravação de voz masculina</h2>
+    <p class="sub">Toque no cartão abaixo para liberar o microfone e começar.
+       Use o celular num lugar silencioso.</p>
+    <div class="perfis" id="perfis"></div>
+    <div id="diag"></div>
+    <div class="aviso">
+      <b>Antes de começar:</b> fique num lugar silencioso. São <b>138 gravações</b> —
+      cerca de 16 minutos. As <b>175</b> primeiras já estão prontas: o app abre direto no
+      item que falta. Pode parar e voltar depois: o que você gravou fica salvo neste aparelho.
+      No fim, toque em <b>Baixar ZIP</b> e mande o arquivo de volta.
+    </div>
+  </div>
+
+  <!-- gravação -->
+  <div id="grava">
+    <div class="cartao">
+      <div class="tipo" id="tipo"></div>
+      <div class="txt" id="txt"></div>
+      <div class="obs" id="obs"></div>
+      <div id="blocoAlt" style="display:none">
+        <div class="alt"><div class="txt" id="txtAlt"></div>
+          <div class="obs" id="obsAlt"></div></div>
+      </div>
+      <div class="vu"><i id="vu"></i></div>
+      <div class="cont" id="cont"></div>
+    </div>
+
+    <div class="linha">
+      <button class="grav" id="btnGrav">● Gravar</button>
+      <button class="sec" id="btnPular" title="Pular esta">⏭</button>
+      <button class="sec" id="btnVoltar" title="Anterior">←</button>
+    </div>
+    <div class="dica" id="dica"></div>
+
+    <div class="prog"><i id="prog"></i></div>
+    <div class="rodape">
+      <span class="selo" id="seloFeitas"></span>
+      <button class="sec" id="btnExport" style="padding:8px 14px;font-size:13px">
+        ⬇ Salvar ZIP</button>
+      <button class="sec" id="btnTrocar" style="padding:8px 14px;font-size:13px">
+        Trocar de voz</button>
+    </div>
+  </div>
+</main>
+
+<script>
+/* ================= dados embutidos (nada vem da internet) ================= */
+const ITENS = [{"id":"p_ha","t":"palavra","x":"ha","o":"e (conjunção)"},{"id":"p_hee","t":"palavra","x":"heẽ","o":"sim"},{"id":"p_nei","t":"palavra","x":"néi","o":"né? não é?"},{"id":"p_aguyje","t":"palavra","x":"aguyje","o":"obrigado(a)"},{"id":"p_che-rera","t":"palavra","x":"che réra","o":"meu nome"},{"id":"p_nahaniri","t":"palavra","x":"nahániri","o":"não"},{"id":"p_aiko-pora","t":"palavra","x":"aiko porã","o":"estou bem"},{"id":"p_mba-eteko","t":"palavra","x":"mba'eteko","o":"e aí? (informal)"},{"id":"p_jajotopata","t":"palavra","x":"jajotopáta","o":"até logo"},{"id":"p_mba-eichapa","t":"palavra","x":"mba'éichapa","o":"olá; como vai?"},{"id":"p_mamapa","t":"palavra","x":"moõpa","o":"onde?"},{"id":"p_mavapa","t":"palavra","x":"mávapa","o":"quem?"},{"id":"p_mba-epa","t":"palavra","x":"mba'épa","o":"o quê?"},{"id":"p_ndaha-ei","t":"palavra","x":"ndaha'éi","o":"não é"},{"id":"p_ndaipori","t":"palavra","x":"ndaipóri","o":"não há, não existe"},{"id":"p_ndarekoi","t":"palavra","x":"ndarekói","o":"não tenho"},{"id":"p_araka-epa","t":"palavra","x":"araka'épa","o":"quando?"},{"id":"p_mba-erepa","t":"palavra","x":"mba'érepa","o":"por quê?"},{"id":"p_che","t":"palavra","x":"che","o":"eu"},{"id":"p_nde","t":"palavra","x":"nde","o":"tu, você"},{"id":"p_ore","t":"palavra","x":"ore","o":"nós (sem você)"},{"id":"p_pee","t":"palavra","x":"peẽ","o":"vocês"},{"id":"p_ha-e","t":"palavra","x":"ha'e","o":"ele, ela"},{"id":"p_kuera","t":"palavra","x":"kuéra","o":"plural (marcador)"},{"id":"p_nande","t":"palavra","x":"ñande","o":"nós (com você)"},{"id":"p_ha-ekuera","t":"palavra","x":"ha'ekuéra","o":"eles, elas"},{"id":"p_pa","t":"palavra","x":"pa","o":"dez"},{"id":"p_sa","t":"palavra","x":"sa","o":"cem"},{"id":"p_su","t":"palavra","x":"su","o":"mil"},{"id":"p_mokoi","t":"palavra","x":"mokõi","o":"dois"},{"id":"p_petei","t":"palavra","x":"peteĩ","o":"um"},{"id":"p_poapy","t":"palavra","x":"poapy","o":"oito"},{"id":"p_pokoi","t":"palavra","x":"pokõi","o":"sete"},{"id":"p_potei","t":"palavra","x":"poteĩ","o":"seis"},{"id":"p_irundy","t":"palavra","x":"irundy","o":"quatro"},{"id":"p_mbohapy","t":"palavra","x":"mbohapy","o":"três"},{"id":"p_mokoipa","t":"palavra","x":"mokõipa","o":"vinte"},{"id":"p_porundy","t":"palavra","x":"porundy","o":"nove"},{"id":"p_mbohapypa","t":"palavra","x":"mbohapypa","o":"trinta"},{"id":"p_ava","t":"palavra","x":"ava","o":"pessoa, gente"},{"id":"p_kuna","t":"palavra","x":"kuña","o":"mulher"},{"id":"p_mita","t":"palavra","x":"mitã","o":"criança"},{"id":"p_kuimba-e","t":"palavra","x":"kuimba'e","o":"homem"},{"id":"p_ru","t":"palavra","x":"ru","o":"pai"},{"id":"p_sy","t":"palavra","x":"sy","o":"mãe"},{"id":"p_tua","t":"palavra","x":"túa","o":"pai; genitor"},{"id":"p_ryvy","t":"palavra","x":"ryvy","o":"irmão mais novo"},{"id":"p_sy-y","t":"palavra","x":"sy'y","o":"tia materna (arcaico)"},{"id":"p_jaryi","t":"palavra","x":"jarýi","o":"avó"},{"id":"p_tuva","t":"palavra","x":"túva","o":"pai"},{"id":"p_memby","t":"palavra","x":"membý","o":"filho, filha"},{"id":"p_tamoi","t":"palavra","x":"tamói","o":"avô"},{"id":"p_kypy-y","t":"palavra","x":"kypy'y","o":"irmã (de um homem)"},{"id":"p_ojayhu","t":"palavra","x":"ojayhu","o":"ele ama"},{"id":"p_ryke-y","t":"palavra","x":"ryke'y","o":"irmã mais velha"},{"id":"p_ta-yra","t":"palavra","x":"ta'ýra","o":"filho(a)"},{"id":"p_ogagua","t":"palavra","x":"ógagua","o":"familiar, da casa"},{"id":"p_joyke-y","t":"palavra","x":"joyke'y","o":"irmão"},{"id":"p_membymi","t":"palavra","x":"membymi","o":"filho pequeno"},{"id":"p_ryvyke-y","t":"palavra","x":"ryvyke'y","o":"irmãos"},{"id":"p_nemonare","t":"palavra","x":"ñemoñare","o":"família; descendência"},{"id":"p_u","t":"palavra","x":"'u","o":"comer"},{"id":"p_rei","t":"palavra","x":"reí","o":"azedo; salgado"},{"id":"p_y-u","t":"palavra","x":"y'u","o":"beber água"},{"id":"p_yva","t":"palavra","x":"yva","o":"fruta; contar"},{"id":"p_he-e","t":"palavra","x":"he'ẽ","o":"doce"},{"id":"p_hepy","t":"palavra","x":"hepy","o":"caro; preço"},{"id":"p_ka-a","t":"palavra","x":"ka'a","o":"erva-mate"},{"id":"p_kesu","t":"palavra","x":"kesu","o":"queijo"},{"id":"p_so-o","t":"palavra","x":"so'o","o":"carne"},{"id":"p_viru","t":"palavra","x":"viru","o":"dinheiro"},{"id":"p_avati","t":"palavra","x":"avati","o":"milho"},{"id":"p_ka-ay","t":"palavra","x":"ka'ay","o":"tereré (mate frio)"},{"id":"p_kamby","t":"palavra","x":"kamby","o":"leite"},{"id":"p_tarara","t":"palavra","x":"tarara","o":"banana"},{"id":"p_guavira","t":"palavra","x":"guavira","o":"guavira (fruta)"},{"id":"p_kumanda","t":"palavra","x":"kumanda","o":"feijão"},{"id":"p_mandi-o","t":"palavra","x":"mandi'o","o":"mandioca"},{"id":"p_mbujape","t":"palavra","x":"mbujape","o":"pão"},{"id":"p_ryguasu","t":"palavra","x":"ryguasu","o":"galinha"},{"id":"p_tembi-u","t":"palavra","x":"tembi'u","o":"comida"},{"id":"p_kambuchi","t":"palavra","x":"kambuchi","o":"vaso, cântaro"},{"id":"p_ao","t":"palavra","x":"ao","o":"roupa"},{"id":"p_jy","t":"palavra","x":"jy","o":"sal"},{"id":"p_oke","t":"palavra","x":"okẽ","o":"porta"},{"id":"p_oga","t":"palavra","x":"óga","o":"casa"},{"id":"p_jahu","t":"palavra","x":"jahu","o":"banhar-se"},{"id":"p_jepi","t":"palavra","x":"jepi","o":"acordar"},{"id":"p_keha","t":"palavra","x":"keha","o":"cama"},{"id":"p_koty","t":"palavra","x":"koty","o":"quarto; sala"},{"id":"p_mesa","t":"palavra","x":"mesa","o":"mesa"},{"id":"p_roga","t":"palavra","x":"róga","o":"minha casa"},{"id":"p_tupa","t":"palavra","x":"tupa","o":"cama"},{"id":"p_apyka","t":"palavra","x":"apyka","o":"cadeira, assento"},{"id":"p_mba-e","t":"palavra","x":"mba'e","o":"coisa"},{"id":"p_oveta","t":"palavra","x":"ovetã","o":"janela"},{"id":"p_pichy","t":"palavra","x":"pichy","o":"varrer"},{"id":"p_karuha","t":"palavra","x":"karuha","o":"mesa de refeição"},{"id":"p_guapyha","t":"palavra","x":"guapyha","o":"cadeira; assento"},{"id":"p_tatapyi","t":"palavra","x":"tatapyĩ","o":"cozinha; fogo"},{"id":"p_aranduka","t":"palavra","x":"aranduka","o":"livro"},{"id":"p_ke","t":"palavra","x":"ke","o":"dormir"},{"id":"p_oi","t":"palavra","x":"oĩ","o":"há, existe"},{"id":"p_se","t":"palavra","x":"sẽ","o":"sair"},{"id":"p_ike","t":"palavra","x":"ike","o":"entrar"},{"id":"p_iko","t":"palavra","x":"iko","o":"estar, viver"},{"id":"p_aime","t":"palavra","x":"aime","o":"estou (num lugar)"},{"id":"p_japo","t":"palavra","x":"japo","o":"fazer"},{"id":"p_karu","t":"palavra","x":"karu","o":"comer"},{"id":"p_kuaa","t":"palavra","x":"kuaa","o":"saber, conhecer"},{"id":"p_me-e","t":"palavra","x":"me'ẽ","o":"dar"},{"id":"p_pota","t":"palavra","x":"pota","o":"querer"},{"id":"p_pu-a","t":"palavra","x":"pu'ã","o":"levantar-se"},{"id":"p_rory","t":"palavra","x":"rory","o":"estar feliz"},{"id":"p_ne-e","t":"palavra","x":"ñe'ẽ","o":"falar; palavra; idioma"},{"id":"p_areko","t":"palavra","x":"areko","o":"ter, possuir"},{"id":"p_guata","t":"palavra","x":"guata","o":"caminhar"},{"id":"p_hayhu","t":"palavra","x":"hayhu","o":"amar"},{"id":"p_hecha","t":"palavra","x":"hecha","o":"ver"},{"id":"p_hendu","t":"palavra","x":"hendu","o":"ouvir"},{"id":"p_jogua","t":"palavra","x":"jogua","o":"comprar"},{"id":"p_mbo-e","t":"palavra","x":"mbo'e","o":"ensinar"},{"id":"p_kane-o","t":"palavra","x":"kane'õ","o":"estar cansado"},{"id":"p_koteve","t":"palavra","x":"kotevẽ","o":"precisar"},{"id":"p_mba-apo","t":"palavra","x":"mba'apo","o":"trabalhar"},{"id":"p_purahei","t":"palavra","x":"purahéi","o":"cantar; canção"},{"id":"p_andai","t":"palavra","x":"andai","o":"abóbora"},{"id":"d901","t":"par","x":"tupa","o":"cama","y":"tũpã","yo":"Deus"},{"id":"d902","t":"par","x":"ka'i","o":"macaco","y":"kai","yo":"que se abre"},{"id":"d903","t":"par","x":"pyta","o":"calcanhar","y":"pytã","yo":"vermelho"},{"id":"d904","t":"par","x":"sy","o":"mãe","y":"sỹ","yo":"apertado"},{"id":"d905","t":"par","x":"ha","o":"e (conj.)","y":"hã","yo":"hesitar"},{"id":"d906","t":"par","x":"pe","o":"aquele","y":"pẽ","yo":"acordar"},{"id":"d001","t":"frase","x":"Yvytu po'i ha yvytu hatã","o":""},{"id":"d002","t":"frase","x":"Ome'ẽ chupe y ha tembi'u.","o":""},{"id":"d003","t":"frase","x":"Ko'ẽvo oke ha pyhare opu'ã","o":""},{"id":"d004","t":"frase","x":"Ha upépe itúva osẽ he'ijey.","o":""},{"id":"d005","t":"frase","x":"Avei oipuru yvyrapã ha hu'y.","o":""},{"id":"d006","t":"frase","x":"Omonde ao térã sapatu sa'yju","o":""},{"id":"d007","t":"frase","x":"Ko ary guive ohaíta ñe'ẽpoty.","o":""},{"id":"d008","t":"frase","x":"Oho ha ka'arupytũ rupi oujey.","o":""},{"id":"d009","t":"frase","x":"Pe vy'apavẽ opokóva ne ángare","o":""},{"id":"d010","t":"frase","x":"ndaha'éi avei taisu'u ne petỹ","o":""},{"id":"d011","t":"frase","x":"Angirũ ñaña opyta ha'eño upépe","o":""},{"id":"d012","t":"frase","x":"Ani ha'e opyta ha'eño, tyre'ỹ.","o":""},{"id":"d013","t":"frase","x":"Upéi ae opoijey umi mitã'ígui.","o":""},{"id":"d014","t":"frase","x":"iñakãnundu ha hy'ái ha ososopa","o":""},{"id":"d015","t":"frase","x":"Guasu'y niko héra peteĩ tavami.","o":""},{"id":"d016","t":"frase","x":"Ko'ã ñe'ẽ niko py'ỹinte jaipuru","o":""},{"id":"d017","t":"frase","x":"Ndepypéngo oĩ pu'aka ha mbarete","o":""},{"id":"d018","t":"frase","x":"Toñe'ẽ ha toikũmby avei Guarani","o":""},{"id":"d019","t":"frase","x":"ha'éva peteĩ aty oheka'ỹva viru","o":""},{"id":"d020","t":"frase","x":"Aju ko árape ahepyme'ẽvo ichupe.","o":""},{"id":"d021","t":"frase","x":"Guasu ra'y rasẽ mante oha'ãjepi.","o":""},{"id":"d022","t":"frase","x":"Ha oiméramo peñotỹse peteĩ mba'e","o":""},{"id":"d023","t":"frase","x":"Pehóva'erã ko'águi ha pya'e ave.","o":""},{"id":"d024","t":"frase","x":"Jahecha heta ñe'ẽ ymave ojeporúva","o":""},{"id":"d025","t":"frase","x":"Ne'írã amondo viru ko arypeguáva.","o":""},{"id":"d026","t":"frase","x":"Oje'ói karugua kakuaa oĩha gotyo.","o":""},{"id":"d027","t":"frase","x":"Omañasapy'ami orerehe ha osẽ oho.","o":""},{"id":"d028","t":"frase","x":"avakachi máta kyrỹi guasuete hi'a","o":""},{"id":"d029","t":"frase","x":"ma'ẽmína ko ñapyrũha overa hendy.","o":""},{"id":"d030","t":"frase","x":"Ñati'ũ hekoky'áva ou ñane rendápe","o":""},{"id":"d031","t":"frase","x":"Apu'ã ha ajuhu iñipytũmba gueteri.","o":""},{"id":"d032","t":"frase","x":"Chepy'ara'ã vai jave tapicha ñaña.","o":""},{"id":"d033","t":"frase","x":"Oguapy upépe ha'eñomi ha hasẽhína.","o":""},{"id":"d034","t":"frase","x":"Ojehúvo ko'ã mba'e tetãygua opu'ã.","o":""},{"id":"d035","t":"frase","x":"Pychãi niko omba'apo ipaíno ndive.","o":""},{"id":"d036","t":"frase","x":"Tuguyasuka niko peteĩ mba'asy vai.","o":""},{"id":"d037","t":"frase","x":"tekotevẽ ñamboyke ñeko'õi ha ñaña.","o":""},{"id":"d038","t":"frase","x":"Mandi'o mbo'ipyre oĩva aripaka ári.","o":""},{"id":"d039","t":"frase","x":"Mbohapy mitã'i ha peteĩ mitãkuña'i.","o":""},{"id":"d040","t":"frase","x":"Peteĩ ka'aru omuña chupe typychápe.","o":""},{"id":"d041","t":"frase","x":"Amoñe'ẽve jave hasyve'ỹ ohóvo chéve.","o":""},{"id":"d042","t":"frase","x":"Avei omotenondékuri Tetã Ñe'ẽkõi Aty","o":""},{"id":"d043","t":"frase","x":"Oñepyrũtavo ombyaty umi mba'e ohecha","o":""},{"id":"d044","t":"frase","x":"Yma, ymaiterei oikóraka'e peteĩ kuña","o":""},{"id":"d045","t":"frase","x":"ha amandi'o mimói mbo'ipyre oĩmbáma.","o":""},{"id":"d046","t":"frase","x":"ha ojuhúsapy'a peteĩ kambuchi morotĩ","o":""},{"id":"d047","t":"frase","x":"ha tesay pa'ũme he'íjekoraka'e chupe","o":""},{"id":"d048","t":"frase","x":"ha upéi ijoyke'ykuéra oĩmbaite upépe","o":""},{"id":"d049","t":"frase","x":"ikane'õiterei mokõi térã mbohapy ára","o":""},{"id":"d050","t":"frase","x":"upéva rehe añepyrũ ahai mombe'upuku.","o":""},{"id":"d051","t":"frase","x":"Avati, mandi'o, jety, kurapepẽ umíva.","o":""},{"id":"d052","t":"frase","x":"Ha mokõive oñepyrũkuri oheka Kalo'ípe","o":""},{"id":"d053","t":"frase","x":"Ko'ẽrõ pyhareve aháta ajogua ñandéve.","o":""},{"id":"d054","t":"frase","x":"Maymávante oipota imba'erã upe kurusu","o":""},{"id":"d055","t":"frase","x":"Tapicha hetãrayhúva ho'a ñuhã guasúpe","o":""},{"id":"d056","t":"frase","x":"Upe ára opyta mandu'arãme chupekuéra.","o":""},{"id":"d057","t":"frase","x":"mayma yvypóra oñembosako'i ary paharã","o":""},{"id":"d058","t":"frase","x":"Chéniko sapy'amimi aipytyvõ lo mitãme.","o":""},{"id":"d059","t":"frase","x":"Ha oira'e avei ohayhu'ỹva ichupekuéra.","o":""},{"id":"d060","t":"frase","x":"Ha'ekuéra ndoikuaái kane'õ ha py'amirĩ","o":""},{"id":"d061","t":"frase","x":"Ko'águi ouva'erã ojerure ndéve pytyvõ.","o":""},{"id":"d062","t":"frase","x":"Mba'apohára pyahu osẽ ombohovái chéve.","o":""},{"id":"d063","t":"frase","x":"Mbohapyve iñakãhatã, hetia'e ha hesãi.","o":""},{"id":"d064","t":"frase","x":"Oje'évango oĩha mbohapy mba'e tuicháva","o":""},{"id":"d065","t":"frase","x":"Pya'e herakuã opárupi upe ojehuva'ekue","o":""},{"id":"d066","t":"frase","x":"Péicha Kalo omomba'eguasúkuri isy ñe'ẽ","o":""},{"id":"d067","t":"frase","x":"Roñeno ha rombogue'ỹre tesape okapegua","o":""},{"id":"d068","t":"frase","x":"Vy'a guasuete ojaitypo maymáva ñe'ãme.","o":""},{"id":"d069","t":"frase","x":"Ñe'ẽ roryetépe ñamomaitei ára porãite.","o":""},{"id":"d070","t":"frase","x":"Ajuhúramo ijárape eme'ẽmo chéve pytyvõ.","o":""},{"id":"d071","t":"frase","x":"Uperiremínte upe mitã'i oñepyrũ oguata.","o":""},{"id":"d072","t":"frase","x":"ha tesay pa'ũme he'ímiva'erã imembymíme","o":""},{"id":"d073","t":"frase","x":"kure ra'ykuéra okõikõimba che rakykuéri","o":""},{"id":"d074","t":"frase","x":"Avei omongaru ha omboao'arã mbohapyvépe.","o":""},{"id":"d075","t":"frase","x":"ipype oñemoĩva'erãha locro térã locrillo","o":""},{"id":"d076","t":"frase","x":"reipo'óta hi'a ha rejosoporãta ha'ỹingue","o":""},{"id":"d077","t":"frase","x":"upeháre oñemopotĩva'erã óga ha kotykuéra","o":""},{"id":"d078","t":"frase","x":"Karai Alfonso añoitéje upe ipy'amirĩ'ỹva.","o":""},{"id":"d079","t":"frase","x":"Mbohapy mitã jeko oguerekova'ekue hikuái.","o":""},{"id":"d080","t":"frase","x":"Mitãra'y Maxi oguerohory Paraguay purahéi","o":""},{"id":"d081","t":"frase","x":"Opaichagua mymba oĩva'ekue ndaje upérupi.","o":""},{"id":"d082","t":"frase","x":"Sapy'ánte katu oipuruka chupe kuatiañe'ẽ.","o":""},{"id":"d083","t":"frase","x":"Upérõ kyhyjepópe oñepyrũ hikuái oñembo'e.","o":""},{"id":"d084","t":"frase","x":"Chembyetia'emíke oĩ jave ijae'ỹva cherehe.","o":""},{"id":"d085","t":"frase","x":"Chénte ha'e ndavy'amo'ãitaha so'o'ỹre are.","o":""},{"id":"d086","t":"frase","x":"Peichaiténgo ojehu umi tapicha hoga'ỹvare.","o":""},{"id":"d087","t":"frase","x":"Peteĩ oka'úva ombovava oúvo imba'yruguata.","o":""},{"id":"d088","t":"frase","x":"peteĩ karai tujami ojepy'amongeta ha'eñomi","o":""},{"id":"d089","t":"frase","x":"Ñambyasyeténgo ko'ã mba'e vaiete ojejapóva","o":""},{"id":"d090","t":"frase","x":"Chéko ajeruresemive ko'ã nde rogaykereguápe","o":""},{"id":"d091","t":"frase","x":"Hembiapo ojehecharamovéva apytépe oĩ ko'ãva","o":""},{"id":"d092","t":"frase","x":"Otimbo upégui oimo'ãgui Pychãi omanotamaha.","o":""},{"id":"d093","t":"frase","x":"Oĩmíva guive jahupytyva'erã mba'apo rupive.","o":""},{"id":"d094","t":"frase","x":"peteĩ kuimba'e katupyry oñemoangirũse hese.","o":""},{"id":"d095","t":"frase","x":"Ñana ombopupuva'erã ha hykuere hoy'uva'erã.","o":""},{"id":"d096","t":"frase","x":"He'íkuri oréve ouhahína peteĩ arambotyhágui.","o":""},{"id":"d097","t":"frase","x":"Oiméne niko Ñandejára oñyrõmba'e chupekuéra.","o":""},{"id":"d098","t":"frase","x":"Py'aevoi hogayguakuéra ogueru chupe ikahõrã.","o":""},{"id":"d099","t":"frase","x":"Pychãi oñakãpire'ỹi ha oporandujey tuja'ípe.","o":""},{"id":"d100","t":"frase","x":"Uperiremínte oho hendapekuéra iñangirũ ra'y.","o":""},{"id":"d101","t":"frase","x":"Mokõivévante ikatupyry hikuái ñane Avañe'ẽme.","o":""},{"id":"d102","t":"frase","x":"ore mbohapy mitãra'y ahechahechapajey mesápe.","o":""},{"id":"d103","t":"frase","x":"Opaite mba'e apóre oñehepyme'ẽva'erã hekopete.","o":""},{"id":"d104","t":"frase","x":"Roñembojávo ka'aguy'ípe rohendu vakara'y rasẽ.","o":""},{"id":"d105","t":"frase","x":"Araka'eve ndacherayhumo'ãi ko che rohayhuháicha","o":""},{"id":"d106","t":"frase","x":"Péichajeko oñembohovaiva'erã ko jasy ijetu'úva.","o":""},{"id":"d107","t":"frase","x":"Ndererekóipa sapy'arei mitã aomi ndereipuruvéiva","o":""},{"id":"d108","t":"frase","x":"Sapy'ánte katu ojehechaukámiva'erã Ña Antonia-pe.","o":""},{"id":"d109","t":"frase","x":"Upépe katu iñarõvéntema hendive mitãkaria'ykuéra.","o":""},{"id":"d110","t":"frase","x":"Ymaiteguivémaniko roha'ãrõhína che sy marangatuete","o":""},{"id":"d111","t":"frase","x":"Ndachegueroviáiramo tereho te'õngueópe ehecha ityvy","o":""},{"id":"d112","t":"frase","x":"mba'eve'ỹramoguáicha umi añamembyre ombopaha hekove","o":""},{"id":"d113","t":"frase","x":"Kola, ha ndépiko nereñepy'amongetaietevoi remendárõ.","o":""},{"id":"d114","t":"frase","x":"Upeichaite jekoraka'e ojehuva'ekue upe ka'arupytũme.","o":""},{"id":"d115","t":"frase","x":"ombojoapy ojesarekoporãvo Tupãsy Ka'akupe ra'ãngáre.","o":""},{"id":"d116","t":"frase","x":"Mba'épa oikova'erã chehegui oñemondasapy'árõ chehegui","o":""},{"id":"d117","t":"frase","x":"Oñandújesapy'a oñatõiramo chupe ijatukupégui peteĩva.","o":""},{"id":"d118","t":"frase","x":"Py'ỹinte ohómiva'erã Policarpo rogakuemíme oñembyasy.","o":""},{"id":"d119","t":"frase","x":"Imbo'ehao sãmbyhyhára oñeha'ãmbaitékuri oipytyvõ chupe.","o":""},{"id":"d120","t":"frase","x":"Ha hey'u heta porã","o":""},{"id":"d121","t":"frase","x":"Oĩ pende ati'y ári","o":""},{"id":"d122","t":"frase","x":"Ijahy'o pu porã asy.","o":""},{"id":"d123","t":"frase","x":"Anive nerasẽ che ra'y","o":""},{"id":"d124","t":"frase","x":"Hũ, hypy'ũ ha ijaysy.","o":""},{"id":"d125","t":"frase","x":"Jehe'a pytã ha sa'yju.","o":""},{"id":"d126","t":"frase","x":"Ohupi ipo ha osẽ he'i.","o":""},{"id":"d127","t":"frase","x":"Ha hendiverã ka'ay he'ẽ","o":""},{"id":"d128","t":"frase","x":"Ko'ẽrõ che ru aramboty.","o":""},{"id":"d129","t":"frase","x":"Omokãmokã hesay ha he'i","o":""},{"id":"d130","t":"frase","x":"Tata ombopupu y ka'ayrã","o":""},{"id":"d131","t":"frase","x":"Ha toñepyrũ Polka kyre'ỹ","o":""},{"id":"d132","t":"frase","x":"Ha'e oguereko mokõi ary.","o":""},{"id":"d133","t":"frase","x":"Mitã vai kururu ñembo'y.","o":""},{"id":"d134","t":"frase","x":"Oreko mokõi resa sa'yju.","o":""},{"id":"d135","t":"frase","x":"naimo'ãi che ru oĩha ápe","o":""},{"id":"d136","t":"frase","x":"Hesakã, ipya'e ha imbyky.","o":""},{"id":"d137","t":"frase","x":"Héra he'ise ysyry morotĩ.","o":""},{"id":"d138","t":"frase","x":"Kapi'ipe yvy jeporu porã.","o":""},{"id":"d139","t":"frase","x":"Ko'ẽrõ omendáta che ryvy.","o":""},{"id":"d140","t":"frase","x":"Kuña ryeguy ro'ysã kururu","o":""},{"id":"d141","t":"frase","x":"Moõpa opyta ne mba'apoha.","o":""},{"id":"d142","t":"frase","x":"Ore roikuaa porã ore ñe'ẽ","o":""},{"id":"d143","t":"frase","x":"Tavaygua ha hekorã mba'e.","o":""},{"id":"d144","t":"frase","x":"Upépe ohai heta ñe'ẽpoty.","o":""},{"id":"d145","t":"frase","x":"térãpa mba'e pe che pórte","o":""},{"id":"d146","t":"frase","x":"Asẽta aha mombyry ko'águi.","o":""},{"id":"d147","t":"frase","x":"Eiko joayhu ha vy'apavẽme.","o":""},{"id":"d148","t":"frase","x":"Ha lo mitãpa mba'éicha oĩ.","o":""},{"id":"d149","t":"frase","x":"Hi'upy hete ha ijojaha'ỹva","o":""},{"id":"d150","t":"frase","x":"Kane'õ, mbyry'ái ha vy'ápe","o":""},{"id":"d151","t":"frase","x":"Ma'erãpa oiporúra'e che y.","o":""},{"id":"d152","t":"frase","x":"Sapy'ami rire osẽjey ha'e.","o":""},{"id":"d153","t":"frase","x":"aitykua aha'arõ aja mamáme","o":""},{"id":"d154","t":"frase","x":"ha lo mitãpa mba'éicha oĩ.","o":""},{"id":"d155","t":"frase","x":"ha osẽ ohepyme'ẽvo itávare","o":""},{"id":"d156","t":"frase","x":"omoheñói vy'a ñane ñe'ãme.","o":""},{"id":"d157","t":"frase","x":"Kuña ikyre'ỹetéva voi opu'ã","o":""},{"id":"d158","t":"frase","x":"Peteĩ añuã omboguéva py'aro","o":""},{"id":"d159","t":"frase","x":"Pukavy pa'ũme japáy ñapu'ã.","o":""},{"id":"d160","t":"frase","x":"Péicha he'i Ysyry Sakãygua.","o":""},{"id":"d161","t":"frase","x":"Umi irundy kuimba'e iñapysẽ","o":""},{"id":"d162","t":"frase","x":"Ñúme katu ynambu oĩva'ekue.","o":""},{"id":"d163","t":"frase","x":"Animba'éna jasy renyhẽ hína.","o":""},{"id":"d164","t":"frase","x":"Ha pya'evoi hasykatu ñepyrũ.","o":""},{"id":"d165","t":"frase","x":"Ha remono'õ nde rapépe oĩva.","o":""},{"id":"d166","t":"frase","x":"He'i osẽvo ko ña Anunciación","o":""},{"id":"d167","t":"frase","x":"Ikuarahy'ã porã ko yvyraguy.","o":""},{"id":"d168","t":"frase","x":"Péva rehe'ỹ ndaikatúi jaiko.","o":""},{"id":"d169","t":"frase","x":"ha heta mba'e noikũmbykuaái.","o":""},{"id":"d170","t":"frase","x":"tyre'ỹ opyta ohekávo ichupe.","o":""},{"id":"d171","t":"frase","x":"Ajépa iporãrasa ko ñane ñe'ẽ.","o":""},{"id":"d172","t":"frase","x":"Ho'a, opu'ã ha ojeity nde ári","o":""},{"id":"d173","t":"frase","x":"Itakuéra pa'ũme oguapy ojohéi","o":""},{"id":"d174","t":"frase","x":"Jahechápa oĩ ne ñe'ẽ ohendúva","o":""},{"id":"d175","t":"frase","x":"Ka'a guasu hypy'ũvéva mbytépe","o":""},{"id":"d176","t":"frase","x":"Mokõi kuimba'e ha mokõi kuña.","o":""},{"id":"d177","t":"frase","x":"Peteĩ po ojepysóva nera'ãrõvo","o":""},{"id":"d178","t":"frase","x":"Purahéi, jeroky ha ñoha'ãnga.","o":""},{"id":"d179","t":"frase","x":"Reikosérõ py'aguapy ha vy'ápe","o":""},{"id":"d180","t":"frase","x":"hesahósapy'a peteĩ mba'e rehe","o":""}];
+
+const PERFIS = [
+  {id:"homem",  nome:"Homem adulto",  ico:"👨"},
+];
+
+/* ================= armazenamento local (IndexedDB) =================
+   Áudio NÃO fica em memória: se o celular travar ou a aba fechar, o que já foi
+   gravado continua salvo. */
+const DB_NOME = "mainumby-gravacao";
+let db = null;
+
+function abreDB(){
+  return new Promise((ok, falha) => {
+    const r = indexedDB.open(DB_NOME, 1);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      if(!d.objectStoreNames.contains("audios")) d.createObjectStore("audios");
+    };
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => falha(r.error);
+  });
+}
+/* Se o IndexedDB nao abrir (Firefox em janela privada bloqueia), a tela
+   ficava VAZIA: nenhum botao, nada. Agora cai para memoria — grava e exporta
+   igual, so nao sobrevive a fechar a aba. */
+let SEM_DB = false;
+const MEM = new Map();
+
+function loja(modo){
+  if(SEM_DB) throw new Error("sem banco");
+  return db.transaction("audios", modo).objectStore("audios");
+}
+function dbPut(k,v){
+  if(SEM_DB){ MEM.set(k,v); return Promise.resolve(); }
+  return new Promise((ok,f)=>{const r=loja("readwrite").put(v,k);r.onsuccess=()=>ok();r.onerror=()=>f(r.error);});
+}
+function dbGet(k){
+  if(SEM_DB) return Promise.resolve(MEM.get(k));
+  return new Promise((ok,f)=>{const r=loja("readonly").get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>f(r.error);});
+}
+function dbChaves(){
+  if(SEM_DB) return Promise.resolve([...MEM.keys()]);
+  return new Promise((ok,f)=>{const r=loja("readonly").getAllKeys();r.onsuccess=()=>ok(r.result);r.onerror=()=>f(r.error);});
+}
+
+/* ================= estado ================= */
+const JA_GRAVADOS = ["d001", "d002", "d003", "d004", "d005", "d006", "d007", "d008", "d009", "d010", "d011", "d012", "d013", "d014", "d015", "d016", "d017", "d018", "d019", "d020", "d021", "d022", "d023", "d024", "d025", "d026", "d027", "d028", "d029", "d030", "d031", "d032", "d033", "d034", "d035", "d036", "d037", "d038", "d039", "d040", "d041", "d042", "d043", "d044", "d901", "d902", "d903", "d904", "d905", "d906", "p_aguyje", "p_aiko-pora", "p_aime", "p_ao", "p_apyka", "p_araka-epa", "p_aranduka", "p_areko", "p_ava", "p_avati", "p_che", "p_che-rera", "p_guapyha", "p_guata", "p_guavira", "p_ha", "p_ha-e", "p_ha-ekuera", "p_hayhu", "p_he-e", "p_hecha", "p_hee", "p_hendu", "p_hepy", "p_ike", "p_iko", "p_irundy", "p_jahu", "p_jajotopata", "p_japo", "p_jepi", "p_jogua", "p_joyke-y", "p_jy", "p_ka-a", "p_ka-ay", "p_kambuchi", "p_kamby", "p_kane-o", "p_karu", "p_karuha", "p_ke", "p_keha", "p_kesu", "p_koteve", "p_koty", "p_kuaa", "p_kuera", "p_kuimba-e", "p_kumanda", "p_kuna", "p_kypy-y", "p_mamapa", "p_mandi-o", "p_mavapa", "p_mba-apo", "p_mba-e", "p_mba-eichapa", "p_mba-epa", "p_mba-erepa", "p_mba-eteko", "p_mbo-e", "p_mbohapy", "p_mbohapypa", "p_mbujape", "p_me-e", "p_memby", "p_membymi", "p_mesa", "p_mita", "p_mokoi", "p_mokoipa", "p_nahaniri", "p_nande", "p_ndaha-ei", "p_ndaipori", "p_ndarekoi", "p_nde", "p_ne-e", "p_nei", "p_nemonare", "p_oga", "p_ogagua", "p_oi", "p_ojayhu", "p_oke", "p_ore", "p_oveta", "p_pa", "p_pee", "p_petei", "p_pichy", "p_poapy", "p_pokoi", "p_porundy", "p_pota", "p_potei", "p_pu-a", "p_purahei", "p_rei", "p_roga", "p_rory", "p_ru", "p_ryguasu", "p_ryke-y", "p_ryvy", "p_ryvyke-y", "p_sa", "p_se", "p_so-o", "p_su", "p_sy", "p_sy-y", "p_ta-yra", "p_tamoi", "p_tarara", "p_tatapyi", "p_tembi-u", "p_tua", "p_tupa", "p_tuva", "p_u", "p_viru", "p_y-u", "p_yva"];
+const S = { perfil:null, i:0, gravando:false, feitas:new Set(),
+            ctx:null, stream:null, proc:null, fonte:null, pedacos:[],
+            timer:null, t0:0 };
+
+const $ = s => document.querySelector(s);
+
+function nomeArquivo(it){
+  // mesmo padrão que o monta_dataset.py lê: <id>_<perfil>.wav
+  return it.id + "_" + S.perfil + ".wav";
+}
+
+/* ================= WAV 16 bits ================= */
+function paraWav(amostras, taxa){
+  const n = amostras.length;
+  const buf = new ArrayBuffer(44 + n*2);
+  const v = new DataView(buf);
+  const txt = (o,s) => { for(let i=0;i<s.length;i++) v.setUint8(o+i, s.charCodeAt(i)); };
+  txt(0,"RIFF"); v.setUint32(4,36+n*2,true); txt(8,"WAVE");
+  txt(12,"fmt "); v.setUint32(16,16,true); v.setUint16(20,1,true);
+  v.setUint16(22,1,true); v.setUint32(24,taxa,true);
+  v.setUint32(28,taxa*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true);
+  txt(36,"data"); v.setUint32(40,n*2,true);
+  let o = 44;
+  for(let i=0;i<n;i++){
+    let s = Math.max(-1, Math.min(1, amostras[i]));
+    v.setInt16(o, s<0 ? s*0x8000 : s*0x7fff, true);
+    o += 2;
+  }
+  return new Blob([buf], {type:"audio/wav"});
+}
+
+/* ================= microfone ================= */
+async function pedeMicrofone(){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    return {erro:"Este navegador não expôs o microfone nesta página. " +
+      "Abra o arquivo pelo Firefox (duplo clique) e não dentro do visualizador de outro programa."};
+  }
+  try{
+    // echoCancellation/noiseSuppression/autoGainControl DESLIGADOS: são feitos
+    // para chamada de vídeo e destroem justamente o que se quer medir aqui —
+    // nasalidade, oclusiva glotal e a duração das vogais.
+    const st = await navigator.mediaDevices.getUserMedia({
+      audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false }
+    });
+    return {stream:st};
+  }catch(e){
+    const m = e && e.name ? e.name : "erro";
+    let dica = "";
+    if(m === "NotAllowedError" || m === "SecurityError")
+      dica = " Permissão negada. Clique no ícone do microfone na barra de endereço " +
+             "e escolha Permitir; depois recarregue a página.";
+    else if(m === "NotFoundError")
+      dica = " Nenhum microfone encontrado. Conecte um e recarregue.";
+    else if(m === "NotReadableError")
+      dica = " O microfone está sendo usado por outro programa. Feche-o e recarregue.";
+    return {erro:"(" + m + ")" + dica};
+  }
+}
+
+/* ================= diagnóstico na tela inicial ================= */
+async function diagnostico(){
+  const d = $("#diag");
+  const seguro = window.isSecureContext;
+  const temAPI = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  if(temAPI){
+    d.innerHTML = '<div class="aviso ok">Microfone disponível neste navegador ✓</div>';
+    return true;
+  }
+  d.innerHTML = '<div class="aviso erro"><b>O microfone não está acessível aqui.</b><br>' +
+    'Contexto seguro: ' + (seguro ? "sim" : "não") + ' · API de áudio: ' +
+    (temAPI ? "sim" : "não") + '.<br>' +
+    'Abra o arquivo com duplo clique no Firefox. Se você o abriu dentro de outro ' +
+    'programa (visualizador do ZIP, prévia), ele não libera o microfone.</div>';
+  return false;
+}
+
+/* ================= fluxo ================= */
+async function escolhePerfil(id){
+  const r = await pedeMicrofone();
+  if(r.erro){ $("#diag").innerHTML = '<div class="aviso erro">' + r.erro + '</div>'; return; }
+  S.stream = r.stream;
+  S.ctx = new (window.AudioContext || window.webkitAudioContext)({sampleRate:22050});
+  if(S.ctx.state === "suspended") await S.ctx.resume();
+
+  S.perfil = id;
+  const chaves = await dbChaves();
+  const feitas = new Set(chaves.filter(k => k.endsWith("_"+id+".wav")));
+  // a lista vem EMBUTIDA no arquivo: vale mesmo em aparelho com banco vazio
+  JA_GRAVADOS.forEach(nome => feitas.add(nome + "_" + id + ".wav"));
+  S.feitas = feitas;
+
+  // começa no primeiro que falta — retomar de onde parou
+  let inicio = ITENS.findIndex(it => !feitas.has(it.id + "_" + id + ".wav"));
+  S.i = inicio < 0 ? 0 : inicio;
+
+  $("#inicio").style.display = "none";
+  $("#grava").classList.add("on");
+  desenha();
+}
+
+function desenha(){
+  const it = ITENS[S.i];
+  const nf = it.id + "_" + S.perfil + ".wav";
+  const falta = !S.feitas.has(nf);
+
+  $("#tipo").textContent =
+    it.t === "par" ? "par mínimo — leia as duas" + (falta ? " · falta gravar" : " ✓ gravada")
+    : it.t === "frase" ? "frase" + (falta ? " · falta gravar" : " ✓ gravada")
+    : "palavra" + (falta ? " · falta gravar" : " ✓ gravada");
+
+  $("#txt").textContent = it.x;
+  $("#txt").className = "txt" + (it.t === "par" ? " par" : "");
+  $("#obs").textContent = it.o || "";
+
+  if(it.t === "par"){
+    $("#blocoAlt").style.display = "";
+    $("#txtAlt").textContent = it.y || "";
+    $("#obsAlt").textContent = it.yo || "";
+  }else{
+    $("#blocoAlt").style.display = "none";
+  }
+
+  const total = ITENS.length;
+  const feitas = S.feitas.size;
+  $("#prog").style.width = (100 * feitas / total).toFixed(1) + "%";
+  $("#seloFeitas").textContent = feitas + " de " + total + " gravadas";
+  $("#cabP").textContent = feitas + "/" + total;
+  $("#dica").textContent = "";
+  $("#dica").className = "dica";
+}
+
+async function iniciaGravacao(){
+  if(S.gravando) { paraGravacao(); return; }
+
+  // ORDEM IMPORTA: garanteMicrofone() pode fechar e recriar o AudioContext.
+  // Checar S.ctx antes dela fazia a 2ª gravação em diante sair calada.
+  if(typeof garanteMicrofone === "function"){
+    const m = await garanteMicrofone();
+    if(!m.ok){
+      $("#dica").textContent = m.erro;
+      $("#dica").className = "dica e";
+      return;
+    }
+    if(m.reaberto && typeof avisoMicrofone === "function") avisoMicrofone("Microfone reaberto — pode continuar.");
+  }
+  if(!S.ctx){
+    $("#dica").textContent = "Áudio indisponível. Recarregue a página.";
+    $("#dica").className = "dica e";
+    return;
+  }
+  if(S.ctx.state === "suspended") await S.ctx.resume();
+
+  S.pedacos = [];
+  S.gravando = true;
+  S.t0 = Date.now();
+
+  const buf = 4096;
+  S.fonte = S.ctx.createMediaStreamSource(S.stream);
+  S.proc = S.ctx.createScriptProcessor(buf, 1, 1);
+  S.vuVal = 0;
+  S.proc.onaudioprocess = e => {
+    if(!S.gravando) return;
+    const d = e.inputBuffer.getChannelData(0);
+    S.pedacos.push(new Float32Array(d));
+    let p = 0;
+    for(let i=0;i<d.length;i+=8){ const a = Math.abs(d[i]); if(a>p) p = a; }
+    if(p > S.vuVal) S.vuVal = p;
+    $("#vu").style.width = Math.min(100, S.vuVal*140) + "%";
+  };
+  S.fonte.connect(S.proc);
+  S.proc.connect(S.ctx.destination);   // sem escrever na saída = silencioso
+
+  $("#btnGrav").textContent = "■ Parar";
+  $("#btnGrav").classList.add("on");
+
+  const it = ITENS[S.i];
+  const limite = it.t === "frase" ? 14 : (it.t === "par" ? 12 : 6);
+
+  S.timer = setInterval(() => {
+    const s = (Date.now() - S.t0) / 1000;
+    $("#cont").textContent = "gravando " + s.toFixed(1) + "s de " + limite + "s";
+    if(s >= limite) paraGravacao();
+  }, 100);
+}
+
+async function paraGravacao(){
+  if(!S.gravando) return;
+  S.gravando = false;
+  clearInterval(S.timer);
+  $("#btnGrav").textContent = "● Gravar";
+  $("#btnGrav").classList.remove("on");
+  $("#vu").style.width = "0%";
+  $("#cont").textContent = "";
+
+  try{ S.proc.disconnect(); S.fonte.disconnect(); }catch(e){}
+
+  const total = S.pedacos.reduce((a,p)=>a+p.length, 0);
+  const amostras = new Float32Array(total);
+  let o = 0;
+  for(const p of S.pedacos){ amostras.set(p, o); o += p.length; }
+  S.pedacos = [];
+
+  const taxa = S.ctx.sampleRate;
+  const dur = amostras.length / taxa;
+  let pico = 0;
+  for(let i=0;i<amostras.length;i++){ const a = Math.abs(amostras[i]); if(a>pico) pico = a; }
+
+  const dica = $("#dica");
+  if(dur < 0.18){
+    dica.textContent = "Muito curta — fale de novo.";
+    dica.className = "dica e";
+    return;
+  }
+  if(pico < 0.02){
+    dica.textContent = "Quase sem som (" + pico.toFixed(3) + "). Chegue mais perto do microfone.";
+    dica.className = "dica e";
+    return;
+  }
+
+  // normaliza para ~-3 dBFS: volume igual em todas as gravações ajuda o treino
+  const ganho = pico > 0 ? Math.min(4, 0.7 / pico) : 1;
+  if(ganho > 1.02) for(let i=0;i<amostras.length;i++) amostras[i] *= ganho;
+
+  let blob;
+  try{
+    blob = paraWav(amostras, taxa);
+  }catch(e){
+    $("#dica").textContent = "Falha ao montar o áudio: " + (e.message||e);
+    $("#dica").className = "dica e";
+    return;
+  }
+  const it = ITENS[S.i];
+  const nome = nomeArquivo(it);
+  try{
+    await dbPut(nome, {blob, texto:it.x, textoAlt:it.y||"", perfil:S.perfil,
+                       tipo:it.t, dur:Math.round(dur*100)/100, ts:Date.now()});
+  }catch(e){
+    $("#dica").textContent = "Não consegui SALVAR (" + (e.name||"erro") + ": " + (e.message||e) + "). A gravação foi perdida.";
+    $("#dica").className = "dica e";
+    return;   // NÃO avança: o item continua para tentar de novo
+  }
+  S.feitas.add(nome);
+
+  dica.textContent = "salvo · " + dur.toFixed(1) + "s" +
+    (pico < 0.08 ? " (som baixo, mas aceito)" : "");
+  dica.className = "dica o";
+
+  setTimeout(() => avancar(1), 380);
+}
+
+function avancar(n){
+  if(S.gravando) return;
+  let novo = S.i + n;
+  if(novo < 0) return;
+
+  // PULAR O QUE JÁ ESTÁ GRAVADO (para frente).
+  // Sem isto, um item já feito era pedido de novo, o contador não subia e
+  // parecia que o app tinha travado.
+  if(n > 0){
+    while(novo < ITENS.length && S.feitas.has(ITENS[novo].id + "_" + S.perfil + ".wav")) novo++;
+  }
+
+  if(novo >= ITENS.length){
+    const falta = ITENS.findIndex(it => !S.feitas.has(it.id + "_" + S.perfil + ".wav"));
+    if(falta >= 0){
+      S.i = falta; desenha();
+      $("#dica").textContent = "Ainda faltam itens — mostrando um deles.";
+      $("#dica").className = "dica o";
+      return;
+    }
+    $("#dica").textContent = "Tudo gravado! Salve o ZIP e envie para o Salomão.";
+    $("#dica").className = "dica o";
+    return;
+  }
+  S.i = novo;
+  desenha();
+}
+
+/* ============ ZIP (stored, sem biblioteca — não depende de internet) ============ */
+const TAB = (() => {
+  const t = new Uint32Array(256);
+  for(let n=0;n<256;n++){
+    let c = n;
+    for(let k=0;k<8;k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(u){
+  let c = 0xFFFFFFFF;
+  for(let i=0;i<u.length;i++) c = TAB[(c ^ u[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function zipStored(arqs){
+  const blocos = [], central = [];
+  let off = 0;
+  const enc = new TextEncoder();
+  const dt = new Date();
+  const hora = ((dt.getHours()<<11)|(dt.getMinutes()<<5)|(dt.getSeconds()/2)) & 0xFFFF;
+  const data = (((dt.getFullYear()-1980)<<9)|((dt.getMonth()+1)<<5)|dt.getDate()) & 0xFFFF;
+
+  for(const a of arqs){
+    const nome = enc.encode(a.nome);
+    const crc = crc32(a.dados);
+    const tam = a.dados.length;
+
+    const l = new DataView(new ArrayBuffer(30));
+    l.setUint32(0,0x04034b50,true); l.setUint16(4,20,true);
+    l.setUint16(10,hora,true); l.setUint16(12,data,true);
+    l.setUint32(14,crc,true); l.setUint32(18,tam,true); l.setUint32(22,tam,true);
+    l.setUint16(26,nome.length,true);
+    blocos.push(new Uint8Array(l.buffer), nome, a.dados);
+
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true);
+    c.setUint16(12,hora,true); c.setUint16(14,data,true);
+    c.setUint32(16,crc,true); c.setUint32(20,tam,true); c.setUint32(24,tam,true);
+    c.setUint16(28,nome.length,true); c.setUint32(42,off,true);
+    central.push(new Uint8Array(c.buffer), nome);
+
+    off += 30 + nome.length + tam;
+  }
+
+  const tc = central.reduce((a,b)=>a+b.length,0);
+  const f = new DataView(new ArrayBuffer(22));
+  f.setUint32(0,0x06054b50,true);
+  f.setUint16(8,arqs.length,true); f.setUint16(10,arqs.length,true);
+  f.setUint32(12,tc,true); f.setUint32(16,off,true);
+
+  return new Blob([...blocos, ...central, new Uint8Array(f.buffer)], {type:"application/zip"});
+}
+
+async function montaZip(){
+  // SÓ os itens do currículo DESTE gravador.
+  // O banco do navegador guarda tudo o que já foi gravado nesta máquina; sem
+  // este filtro, um gravador de 2 pendências exportava os 313 itens antigos
+  // (bug real: a locutora mandou 40 MB em vez de 344 KB).
+  // ...e SÓ os que este gravador se propõe a gravar. No gravador de retomada,
+  // JA_GRAVADOS são os itens antigos: se eles entrarem, o ZIP sai com 313
+  // arquivos em vez dos 138 novos (bug real).
+  const ja = new Set((typeof JA_GRAVADOS !== "undefined" ? JA_GRAVADOS : [])
+                     .map(id => id + "_" + S.perfil + ".wav"));
+  const validos = new Set(ITENS
+        .map(it => it.id + "_" + S.perfil + ".wav")
+        .filter(k => !ja.has(k)));
+  const chaves = (await dbChaves())
+        .filter(k => k.endsWith("_" + S.perfil + ".wav") && validos.has(k))
+        .sort();
+  const arqs = [];
+  const manifesto = [];
+  for(const k of chaves){
+    const v = await dbGet(k);
+    if(!v || !v.blob) continue;
+    arqs.push({nome:k, dados:new Uint8Array(await v.blob.arrayBuffer())});
+    manifesto.push([k, v.texto, v.textoAlt || "", v.perfil, v.tipo, v.dur].join("|"));
+  }
+  arqs.push({nome:"manifesto.txt", dados:new TextEncoder().encode(
+    "arquivo|texto|texto_alt|perfil|tipo|duracao\n" + manifesto.join("\n") + "\n")});
+  return {blob: zipStored(arqs), n: chaves.length};
+}
+
+async function exporta(){
+  if(!S.perfil) return;
+  const {blob, n} = await montaZip();
+  if(!n){ $("#dica").textContent = "Nada gravado ainda."; $("#dica").className="dica e"; return; }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "gravacoes_" + S.perfil + "_" + n + ".zip";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  $("#dica").textContent = "ZIP gerado com " + n + " gravações — procure na pasta Downloads.";
+  $("#dica").className = "dica o";
+}
+
+/* ================= inicialização ================= */
+(async () => {
+  // PRIMEIRO a tela: se o banco falhar ou demorar, o usuario ainda ve os botoes.
+  const cx = $("#perfis");
+  cx.innerHTML = PERFIS.map(p =>
+    '<div class="pf" data-id="' + p.id + '"><b>' + p.ico + '</b>' + p.nome +
+    '<span>grava com a voz de ' + p.nome.toLowerCase() + '</span></div>').join("");
+
+  // agora o banco, com prazo: nunca deixa a tela presa esperando
+  try{
+    db = await Promise.race([
+      abreDB(),
+      new Promise((_, falha) => setTimeout(() => falha(new Error("demorou demais")), 6000))
+    ]);
+  }catch(e){
+    SEM_DB = true;
+    $("#diag").innerHTML = '<div class="aviso">Este navegador não deixou guardar ' +
+      'as gravações no disco (' + (e.message || e) + '). Elas ficam na memória: ' +
+      'grave numa só sessão e salve o ZIP antes de fechar a aba. Em janela privada ' +
+      'do Firefox isso sempre acontece — use uma janela normal.</div>';
+  }
+
+  const ok = await diagnostico();
+
+  cx.querySelectorAll(".pf").forEach(el => {
+    el.onclick = () => {
+      if(!ok){
+        $("#diag").innerHTML = '<div class="aviso erro">Sem microfone não é ' +
+          'possível gravar aqui. Veja a mensagem acima.</div>';
+        return;
+      }
+      escolhePerfil(el.dataset.id);
+    };
+  });
+
+  $("#btnGrav").onclick = iniciaGravacao;
+  $("#btnPular").onclick = () => avancar(1);
+  $("#btnVoltar").onclick = () => avancar(-1);
+  $("#btnExport").onclick = exporta;
+  $("#btnTrocar").onclick = () => { location.reload(); };
+
+  document.addEventListener("keydown", e => {
+    if(e.code === "Space"){ e.preventDefault(); iniciaGravacao(); }
+    if(e.code === "ArrowRight"){ e.preventDefault(); avancar(1); }
+    if(e.code === "ArrowLeft"){ e.preventDefault(); avancar(-1); }
+  });
+
+  // gancho usado só pela verificação automatizada
+  window.__teste = {montaZip, ITENS, S};
+})();
+</script>
+</body>
+</html>

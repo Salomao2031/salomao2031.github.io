@@ -132,8 +132,9 @@ footer{text-align:center;color:#5f7186;font-size:12px;margin-top:40px;line-heigh
 </footer>
 </div>
 
+<script src="board-audio.js"></script>
 <script>
-const DADOS = {"inv": {"unidades": 16, "exercicios": 324, "vocab": 280, "words": 127, "blobs": 488, "frases": 186, "blobs_por_perfil": {"mulher": 313, "homem": 175}, "tipos": {"choice": 192, "type": 75, "listen": 16, "build": 26, "match": 15}, "regras": {"capitulos": 11, "com_texto": 73, "citadas": 81, "faltando": 25, "sem_lista": ["CAR-13", "PRO-01", "PRO-02", "PRO-03", "PRO-04", "PRO-05", "PRO-06", "POS-01", "POS-03", "POS-04", "POS-05", "POS-11", "SUB-01", "SUB-08", "SUB-09", "SUB-11", "SUB-13", "SUB-15", "SUB-18", "ADJ-04", "VER-A03", "VER-A04", "SIN-03", "MOD-05", "SIN-01"], "por_capitulo": [{"n": 3, "t": "Ortografia oficial", "falt": ["CAR-13"]}, {"n": 4, "t": "Pronomes pessoais", "falt": ["PRO-01", "PRO-02", "PRO-03", "PRO-04", "PRO-05", "PRO-06"]}, {"n": 5, "t": "Possessivos e a série chendal", "falt": ["POS-01", "POS-03", "POS-04", "POS-05", "POS-11"]}, {"n": 6, "t": "Substantivos: plural, gênero e composição", "falt": ["SUB-01", "SUB-08", "SUB-09", "SUB-11", "SUB-13", "SUB-15", "SUB-18"]}, {"n": 7, "t": "Adjetivos e predicados nominais", "falt": ["ADJ-04"]}, {"n": 25, "t": "Aspecto — -ma, -jey e -ve", "falt": ["VER-A03", "VER-A04", "SIN-03"]}, {"n": 26, "t": "Narrar — encadear uma história", "falt": ["MOD-05", "SIN-01", "SIN-03"]}]}}, "audio": {"p_kuna|mulher": {"txt": "kuña", "perf": "mulher", "tipo": "palavra", "b64": "__A1__", "bytes": 1557}, "p_kuna|homem": {"txt": "kuña", "perf": "homem", "tipo": "palavra", "b64": "__A2__", "bytes": 4005}, "p_he-e|mulher": {"txt": "he'ẽ", "perf": "mulher", "tipo": "palavra", "b64": "__A3__", "bytes": 4725}, "d045|mulher": {"txt": "ha amandi'o mimói mbo'ipyre oĩmbáma.", "perf": "mulher", "tipo": "frase", "b64": "__A4__", "bytes": 7893}}, "curriculo": [{"tipo": "choice", "u": "Sons e primeiros cumprimentos", "q": "“Mba'éichapa” significa:", "opts": ["Bom dia", "Olá, como vai?", "Obrigado", "Até logo"], "a": 1, "ex": "É a saudação mais comum, usada a qualquer hora do dia."}, {"tipo": "choice", "u": "Quem é quem", "q": "“Nossa casa” incluindo quem me ouve:", "opts": ["ore róga", "ñande róga", "pende róga", "che róga"], "a": 1, "ex": "Ñande inclui o ouvinte. Ore exclui."}, {"tipo": "choice", "u": "A máquina do verbo", "q": "“Reguata” significa:", "opts": ["eu caminho", "tu caminhas", "ele caminha", "nós caminhamos"], "a": 1, "ex": ""}, {"tipo": "choice", "u": "Ser, ter e negar", "q": "“Há uma casa na rua” usa:", "opts": ["ha'e", "oĩ", "areko", "aiko"], "a": 1, "ex": "Oĩ = haver, existir, estar num lugar."}, {"tipo": "choice", "u": "Perguntar e situar", "q": "“Mamápa nde róga?” pergunta:", "opts": ["Quem é você?", "Onde é sua casa?", "Quando você vem?", "Como é sua casa?"], "a": 1, "ex": ""}, {"tipo": "type", "u": "Sons e primeiros cumprimentos", "q": "Escreva em guarani: “obrigado(a)”", "a": "aguyje", "aceitas": ["aguyje"]}, {"tipo": "type", "u": "Sons e primeiros cumprimentos", "q": "Complete: “che réra ___ Salomão” (meu nome é Salomão). Só a palavra que falta.", "a": "ha'e", "aceitas": ["ha'e"]}, {"tipo": "type", "u": "Sons e primeiros cumprimentos", "q": "Escreva “até logo”:", "a": "jajotopáta", "aceitas": ["jajotopáta"]}], "palavras": {"nasal": ["heẽ", "aiko porã", "moõpa", "peẽ", "mokõi", "peteĩ", "pokõi", "poteĩ", "mokõipa", "mitã"], "puso": ["mba'eteko", "mba'éichapa", "mba'épa", "ndaha'éi", "araka'épa", "mba'érepa", "ha'e", "ha'ekuéra"], "nhe": ["ñande", "kuña", "ñemoñare", "ñe'ẽ"], "total": 127}};
+const DADOS = {"inv": {"unidades": 16, "exercicios": 324, "vocab": 280, "words": 127, "blobs": 488, "frases": 186, "blobs_por_perfil": {"mulher": 313, "homem": 175}, "tipos": {"choice": 192, "type": 75, "listen": 16, "build": 26, "match": 15}, "regras": {"capitulos": 11, "com_texto": 73, "citadas": 81, "faltando": 25, "sem_lista": ["CAR-13", "PRO-01", "PRO-02", "PRO-03", "PRO-04", "PRO-05", "PRO-06", "POS-01", "POS-03", "POS-04", "POS-05", "POS-11", "SUB-01", "SUB-08", "SUB-09", "SUB-11", "SUB-13", "SUB-15", "SUB-18", "ADJ-04", "VER-A03", "VER-A04", "SIN-03", "MOD-05", "SIN-01"], "por_capitulo": [{"n": 3, "t": "Ortografia oficial", "falt": ["CAR-13"]}, {"n": 4, "t": "Pronomes pessoais", "falt": ["PRO-01", "PRO-02", "PRO-03", "PRO-04", "PRO-05", "PRO-06"]}, {"n": 5, "t": "Possessivos e a série chendal", "falt": ["POS-01", "POS-03", "POS-04", "POS-05", "POS-11"]}, {"n": 6, "t": "Substantivos: plural, gênero e composição", "falt": ["SUB-01", "SUB-08", "SUB-09", "SUB-11", "SUB-13", "SUB-15", "SUB-18"]}, {"n": 7, "t": "Adjetivos e predicados nominais", "falt": ["ADJ-04"]}, {"n": 25, "t": "Aspecto — -ma, -jey e -ve", "falt": ["VER-A03", "VER-A04", "SIN-03"]}, {"n": 26, "t": "Narrar — encadear uma história", "falt": ["MOD-05", "SIN-01", "SIN-03"]}]}}, "curriculo": [{"tipo": "choice", "u": "Sons e primeiros cumprimentos", "q": "“Mba'éichapa” significa:", "opts": ["Bom dia", "Olá, como vai?", "Obrigado", "Até logo"], "a": 1, "ex": "É a saudação mais comum, usada a qualquer hora do dia."}, {"tipo": "choice", "u": "Quem é quem", "q": "“Nossa casa” incluindo quem me ouve:", "opts": ["ore róga", "ñande róga", "pende róga", "che róga"], "a": 1, "ex": "Ñande inclui o ouvinte. Ore exclui."}, {"tipo": "choice", "u": "A máquina do verbo", "q": "“Reguata” significa:", "opts": ["eu caminho", "tu caminhas", "ele caminha", "nós caminhamos"], "a": 1, "ex": ""}, {"tipo": "choice", "u": "Ser, ter e negar", "q": "“Há uma casa na rua” usa:", "opts": ["ha'e", "oĩ", "areko", "aiko"], "a": 1, "ex": "Oĩ = haver, existir, estar num lugar."}, {"tipo": "choice", "u": "Perguntar e situar", "q": "“Mamápa nde róga?” pergunta:", "opts": ["Quem é você?", "Onde é sua casa?", "Quando você vem?", "Como é sua casa?"], "a": 1, "ex": ""}, {"tipo": "type", "u": "Sons e primeiros cumprimentos", "q": "Escreva em guarani: “obrigado(a)”", "a": "aguyje", "aceitas": ["aguyje"]}, {"tipo": "type", "u": "Sons e primeiros cumprimentos", "q": "Complete: “che réra ___ Salomão” (meu nome é Salomão). Só a palavra que falta.", "a": "ha'e", "aceitas": ["ha'e"]}, {"tipo": "type", "u": "Sons e primeiros cumprimentos", "q": "Escreva “até logo”:", "a": "jajotopáta", "aceitas": ["jajotopáta"]}], "palavras": {"nasal": ["heẽ", "aiko porã", "moõpa", "peẽ", "mokõi", "peteĩ", "pokõi", "poteĩ", "mokõipa", "mitã"], "puso": ["mba'eteko", "mba'éichapa", "mba'épa", "ndaha'éi", "araka'épa", "mba'érepa", "ha'e", "ha'ekuéra"], "nhe": ["ñande", "kuña", "ñemoñare", "ñe'ẽ"], "total": 127}};
 
 /* ============ estado ============ */
 const T = [];
@@ -186,17 +187,15 @@ function criaCard(t, extra){
 
 /* ============ 1. ÁUDIO ============ */
 const AUDIO_TESTES = [
-  {k:"p_kuna|mulher", nome:"Palavra “kuña” — voz feminina"},
-  {k:"p_kuna|homem",  nome:"Palavra “kuña” — voz masculina"},
-  {k:"p_he-e|mulher", nome:"Palavra “he'ẽ” — nasal + puso"},
+  {k:"p_kuna|mulher", nome:"Palavra “kuña” — voz de falante nativa"},
   {k:"d045|mulher",   nome:"Frase d045 — fala contínua"}
 ];
 
 function montaAudio(){
   AUDIO_TESTES.forEach((a,i)=>{
-    const d = DADOS.audio[a.k];
+    const d = (window.BOARD_AUDIO||{})[a.k];
     const t = registra("au"+i, "audio", a.nome,
-      '<code>'+a.k.replace("|"," · ")+'</code> · '+(d? d.bytes+" bytes mp3" : "amostra ausente"));
+      '<code>'+a.k.replace("|"," · ")+'</code> · '+(d? "áudio de estúdio" : "amostra ausente"));
     const el = criaCard(t,
       '<div class="fala"><button class="sec" data-a="'+a.k+'">▶ Tocar</button>' +
       '<div class="onda"><i id="onda-'+i+'"></i></div>' +
@@ -225,12 +224,12 @@ async function carregaBuffer(b64){
 }
 
 async function tocaUm(a, t, i){
-  const d = DADOS.audio[a.k];
+  const d = (window.BOARD_AUDIO||{})[a.k];
   if(!d){ marca(t,"fail","amostra não encontrada"); return; }
   try{
     const ctx = pegaCtx();
     if(ctx.state === "suspended") await ctx.resume();
-    const buf = await carregaBuffer(d.b64);
+    const buf = await carregaBuffer(d);
 
     const canal = buf.getChannelData(0);
     let pico = 0, soma = 0;

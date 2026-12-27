@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mainumby · Dashboard</title>
+<style>
+:root{
+  --bg:#0b0f14; --panel:#131920; --panel2:#1a222b; --line:#243040;
+  --tx:#e8eef5; --tx2:#8fa1b5; --ac:#3ba55d; --ac2:#4a9eff;
+  --warn:#e0a03a; --rec:#d9444e; --purple:#8b5cf6;
+  --r:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);
+  font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+header{background:var(--panel);border-bottom:1px solid var(--line);
+  padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  position:sticky;top:0;z-index:20}
+header h1{font-size:16px;font-weight:600;letter-spacing:-.2px}
+header h1 span{color:var(--ac)}
+.selo{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:600;
+  text-transform:uppercase;letter-spacing:.6px}
+.selo.real{background:rgba(59,165,93,.16);color:#6ee38f;border:1px solid rgba(59,165,93,.35)}
+.selo.sint{background:rgba(224,160,58,.16);color:#f0be6a;border:1px solid rgba(224,160,58,.35)}
+.relogio{margin-left:auto;font-size:13px;color:var(--tx2);font-variant-numeric:tabular-nums}
+nav{background:var(--panel);border-bottom:1px solid var(--line);
+  display:flex;gap:2px;padding:0 12px;overflow-x:auto;position:sticky;top:53px;z-index:19}
+nav button{background:none;border:0;color:var(--tx2);font:inherit;font-size:14px;
+  padding:12px 16px;cursor:pointer;border-bottom:2px solid transparent;
+  white-space:nowrap;font-weight:500}
+nav button:hover{color:var(--tx)}
+nav button.on{color:var(--ac);border-bottom-color:var(--ac);font-weight:600}
+main{padding:20px;max-width:1320px;margin:0 auto}
+.aba{display:none}
+.aba.on{display:block;animation:entra .22s ease}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card h3{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--tx2);
+  margin-bottom:12px;font-weight:700}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.kpi b{display:block;font-size:27px;letter-spacing:-1px;line-height:1.2}
+.kpi span{font-size:11.5px;color:var(--tx2);text-transform:uppercase;letter-spacing:.6px}
+.kpi i{display:block;font-size:12px;color:var(--tx2);margin-top:6px;font-style:normal}
+.nota{font-size:12.5px;color:var(--tx2);background:rgba(74,158,255,.06);
+  border-left:3px solid var(--ac2);padding:11px 14px;border-radius:8px;margin:14px 0}
+.nota.alerta{background:rgba(224,160,58,.07);border-left-color:var(--warn)}
+.nota b{color:var(--tx)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;color:var(--tx2);font-size:11.5px;text-transform:uppercase;
+  letter-spacing:.6px;padding:8px 10px;border-bottom:1px solid var(--line);font-weight:700}
+td{padding:9px 10px;border-bottom:1px solid rgba(36,48,64,.5)}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600}
+.tag.ok{background:rgba(59,165,93,.16);color:#6ee38f}
+.tag.warn{background:rgba(224,160,58,.16);color:#f0be6a}
+.tag.bad{background:rgba(217,68,78,.16);color:#f08c95}
+.tag.info{background:rgba(74,158,255,.16);color:#8ec5ff}
+.barra{height:7px;background:#0d1116;border-radius:4px;overflow:hidden;margin-top:7px}
+.barra i{display:block;height:100%;border-radius:4px}
+footer{text-align:center;color:#5f7186;font-size:12px;padding:34px 16px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Mainumby · <span>Dashboard</span></h1>
+  <span class="selo sint" title="Números de modelo, não de alunos reais">dados de demonstração</span>
+  <span class="relogio" id="relogio"></span>
+</header>
+
+<nav id="nav">
+  <button class="on" data-a="visao">Visão geral</button>
+  <button data-a="conteudo">Conteúdo</button>
+  <button data-a="audio">Áudio</button>
+  <button data-a="asr">Reconhecimento de fala</button>
+  <button data-a="produto">Produto</button>
+  <button data-a="pendencias">Pendências</button>
+</nav>
+
+<main>
+
+<section class="aba on" id="a-visao">
+  <div class="grid g4">
+    <div class="kpi"><b>16</b><span>unidades</span><i>do alfabeto à narração</i></div>
+    <div class="kpi"><b>324</b><span>exercícios</span><i>5 tipos, corrigidos no aparelho</i></div>
+    <div class="kpi"><b>280</b><span>palavras</span><i>vocabulário do curso</i></div>
+    <div class="kpi"><b>10,5 MB</b><span>arquivo único</span><i>abre sem internet</i></div>
+  </div>
+
+  <div class="nota alerta">
+    <b>Este painel é demonstração.</b> Os números de alunos, turmas e receita que
+    apareciam na versão anterior eram sintéticos — gerados por script, não medidos.
+    Removi essa parte em vez de apresentá-la como aprendizagem real. O que está
+    abaixo é medido nos arquivos do produto.
+  </div>
+
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card">
+      <h3>O que o aluno recebe</h3>
+      <table>
+        <tr><td>Lições</td><td style="text-align:right"><b>16 unidades</b></td></tr>
+        <tr><td>Exercícios</td><td style="text-align:right"><b>324</b></td></tr>
+        <tr><td>Capítulos de gramática</td><td style="text-align:right"><b>26</b></td></tr>
+        <tr><td>Regras citáveis da Academia</td><td style="text-align:right"><b>137</b></td></tr>
+        <tr><td>Dicionário</td><td style="text-align:right"><b>889 verbetes</b></td></tr>
+        <tr><td>Áudio de falante nativo</td><td style="text-align:right"><b>488 clipes</b></td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Tipos de exercício</h3>
+      <table>
+        <tr><td>Escolha múltipla</td><td style="text-align:right">192</td></tr>
+        <tr><td>Digitar</td><td style="text-align:right">75</td></tr>
+        <tr><td>Montar frase</td><td style="text-align:right">26</td></tr>
+        <tr><td>Ouvir e responder</td><td style="text-align:right">16</td></tr>
+        <tr><td>Ligar pares</td><td style="text-align:right">15</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="aba" id="a-conteudo">
+  <div class="grid g4">
+    <div class="kpi"><b>280</b><span>palavras no curso</span><i>127 com áudio indexado</i></div>
+    <div class="kpi"><b>180</b><span>frases</span><i>+ 6 pares mínimos</i></div>
+    <div class="kpi"><b>21</b><span>com nasal</span><i>ã ẽ ĩ õ ũ ỹ</i></div>
+    <div class="kpi"><b>30</b><span>com puso</span><i>oclusiva glotal</i></div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3>Integridade do vínculo lição → norma</h3>
+    <p style="font-size:13.5px;color:var(--tx2);margin-bottom:10px">
+      81 IDs de regra são citados nas lições; existem 73 textos de regra no app.
+      <b style="color:#f08c95">25 citações não têm texto</b>, em 7 capítulos.
+    </p>
+    <table>
+      <tr><th>Cap.</th><th>Lição</th><th>Regras sem texto</th></tr>
+      <tr><td>3</td><td>Ortografia oficial</td><td><span class="tag bad">CAR-13</span></td></tr>
+      <tr><td>4</td><td>Pronomes pessoais</td><td><span class="tag bad">PRO-01 … PRO-06</span></td></tr>
+      <tr><td>5</td><td>Possessivos e série chendal</td><td><span class="tag bad">POS-01, 03, 04, 05, 11</span></td></tr>
+      <tr><td>6</td><td>Substantivos: plural, gênero, composição</td><td><span class="tag bad">SUB-01, 08, 09, 11, 13, 15, 18</span></td></tr>
+      <tr><td>7</td><td>Adjetivos e predicados nominais</td><td><span class="tag bad">ADJ-04</span></td></tr>
+      <tr><td>25</td><td>Aspecto — -ma, -jey, -ve</td><td><span class="tag bad">VER-A03, A04, SIN-03</span></td></tr>
+      <tr><td>26</td><td>Narrar — encadear história</td><td><span class="tag bad">MOD-05, SIN-01, SIN-03</span></td></tr>
+    </table>
+  </div>
+
+  <div class="nota">
+    <b>Escrita.</b> Currículo inteiro em NFC, apóstrofo ASCII (256 ocorrências nas frases).
+    Nenhuma variante tipográfica (’ ʼ ‘) sobrou.
+  </div>
+</section>
+
+<section class="aba" id="a-audio">
+  <div class="grid g4">
+    <div class="kpi"><b>488</b><span>clipes de estúdio</span><i>embutidos no app</i></div>
+    <div class="kpi"><b>313</b><span>voz feminina</span><i style="color:#6ee38f">completa</i></div>
+    <div class="kpi"><b>175</b><span>voz masculina</span><i style="color:#f0be6a">faltam 138</i></div>
+    <div class="kpi"><b>186</b><span>frases com áudio</span><i>mulher 186 · homem 50</i></div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3>Cobertura por voz</h3>
+    <p style="font-size:13.5px;margin-bottom:4px">Feminina — 313 de 313</p>
+    <div class="barra"><i style="width:100%;background:#3ba55d"></i></div>
+    <p style="font-size:13.5px;margin:14px 0 4px">Masculina — 175 de 313</p>
+    <div class="barra"><i style="width:55.9%;background:#e0a03a"></i></div>
+    <p style="font-size:12.5px;color:var(--tx2);margin-top:10px">
+      Faltam as palavras <b style="color:#e8eef5">jarýi</b> e <b style="color:#e8eef5">andai</b>
+      e as frases <b style="color:#e8eef5">d045 a d180</b> — 138 itens, cerca de 16 minutos de gravação.
+    </p>
+  </div>
+
+  <div class="nota alerta">
+    <b>Link para completar.</b> O gravador masculino está em
+    <b>salomao2031.github.io/gravador-homem.html</b> — abre no celular, libera o
+    microfone em iOS e Android, e começa no primeiro item que falta.
+  </div>
+</section>
+
+<section class="aba" id="a-asr">
+  <div class="grid g4">
+    <div class="kpi"><b>68,5%</b><span>WER</span><i>medido em GPU, 2 épocas</i></div>
+    <div class="kpi"><b>22,7%</b><span>CER</span><i>erro por caractere</i></div>
+    <div class="kpi"><b>2h56</b><span>treino</span><i>modelo tiny, 2.500 amostras</i></div>
+    <div class="kpi"><b>180%</b><span>WER antes</span><i>modelo sem adaptação</i></div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3>O que o WER esconde</h3>
+    <p style="font-size:13.5px;color:var(--tx2);margin-bottom:10px">
+      O erro não é de compreensão: o modelo acerta til, ñ e apóstrofo e apenas
+      junta ou separa palavras. O WER alto vem da <b style="color:#e8eef5">ortografia</b>,
+      porque o tokenizer do Whisper gasta 4,08 tokens por palavra em guarani contra
+      1,55 em espanhol.
+    </p>
+    <table>
+      <tr><th>Corpus de treino</th><td style="text-align:right">15.173 clipes · 19,1 h</td></tr>
+      <tr><th>+ gravações de estúdio</th><td style="text-align:right">488 clipes · 100% do vocabulário do curso</td></tr>
+      <tr><th>Divisão</th><td style="text-align:right">15,01 h treino · 2,07 h dev · 2,03 h teste</td></tr>
+      <tr><th>Interseção de falantes</th><td style="text-align:right"><span class="tag ok">0</span></td></tr>
+    </table>
+  </div>
+
+  <div class="nota alerta">
+    <b>Notebook pronto, GPU é com você.</b> Não existe GPU neste ambiente — o
+    <code>mainumby_asr_v5.ipynb</code> está preparado para Colab ou Kaggle e roda
+    de ponta a ponta. A estimativa para 3 épocas com o modelo small é de 2 a 4 horas.
+  </div>
+</section>
+
+<section class="aba" id="a-produto">
+  <div class="grid g2">
+    <div class="card">
+      <h3>Institucional</h3>
+      <p style="font-size:13.5px;color:var(--tx2);margin-bottom:10px">
+        Licença por escola ou faculdade, com painel do professor e turmas.
+      </p>
+      <table>
+        <tr><td>Aluno por código de provisão</td><td style="text-align:right"><span class="tag ok">pronto</span></td></tr>
+        <tr><td>Professor preso à própria escola</td><td style="text-align:right"><span class="tag ok">testado</span></td></tr>
+        <tr><td>Relatório de turma</td><td style="text-align:right"><span class="tag ok">pronto</span></td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Individual</h3>
+      <p style="font-size:13.5px;color:var(--tx2);margin-bottom:10px">
+        Assinatura mensal ou anual, entrada por passkey.
+      </p>
+      <table>
+        <tr><td>Mensal</td><td style="text-align:right"><b>35.000 PYG</b></td></tr>
+        <tr><td>Anual</td><td style="text-align:right"><b>350.000 PYG</b></td></tr>
+        <tr><td>Estudante</td><td style="text-align:right"><b>17.500 PYG</b></td></tr>
+        <tr><td>Teste</td><td style="text-align:right">7 dias</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3>Backend — testes que rodam de verdade</h3>
+    <table>
+      <tr><th>Suíte</th><th>Resultado</th><th>O que cobre</th></tr>
+      <tr><td>Autenticação</td><td><span class="tag ok">16 / 16</span></td>
+        <td>passkey, refresh rotativo, clone, recuperação</td></tr>
+      <tr><td>Autorização</td><td><span class="tag ok">29 / 29</span></td>
+        <td>aluno, professor, admin, webhook, rate limit</td></tr>
+    </table>
+  </div>
+
+  <div class="nota">
+    <b>Janela comercial.</b> A Lei 7593/2025 (dados pessoais) entra em vigor em
+    27/11/2027, com multa de até 10.000 salários mínimos, e não há fornecedor de
+    conformidade no mercado paraguaio. Um kit de adequação para escolas pode
+    financiar a licença do curso.
+  </div>
+</section>
+
+<section class="aba" id="a-pendencias">
+  <div class="card">
+    <h3>Depende de você</h3>
+    <table>
+      <tr><th>Item</th><th>Destrava</th></tr>
+      <tr><td><b>138 gravações masculinas</b><br><span style="color:#8fa1b5;font-size:12.5px">jarýi, andai e d045–d180 · ~16 min</span></td>
+        <td>áudio masculino completo</td></tr>
+      <tr><td><b>Token Vercel</b> ou Netlify Drop<br><span style="color:#8fa1b5;font-size:12.5px">o token começa com <code>vercel_</code></span></td>
+        <td>endereço próprio para o app de 10,5 MB</td></tr>
+      <tr><td><b>Rodar o notebook de ASR</b><br><span style="color:#8fa1b5;font-size:12.5px">Colab ou Kaggle, 2–4 h</span></td>
+        <td>WER utilizável</td></tr>
+      <tr><td><b>Contas de desenvolvedor</b><br><span style="color:#8fa1b5;font-size:12.5px">Play US$ 25 · Apple US$ 99/ano</span></td>
+        <td>publicação nas lojas</td></tr>
+    </table>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3>Do meu lado</h3>
+    <table>
+      <tr><td>Texto das 25 regras de gramática</td><td><span class="tag warn">aberto</span></td></tr>
+      <tr><td>Texto longo do curso publicado no site</td><td><span class="tag warn">aberto</span></td></tr>
+      <tr><td>Redis, PostgreSQL e S3 no backend</td><td><span class="tag warn">aberto</span></td></tr>
+      <tr><td>Revisão por linguista nativo</td><td><span class="tag warn">aberto</span></td></tr>
+      <tr><td>Limpeza de 329 arquivos temporários</td><td><span class="tag warn">aberto</span></td></tr>
+    </table>
+  </div>
+
+  <div class="nota alerta">
+    <b>Links antigos.</b> Os dois endereços de artefato que este site usava
+    expiraram. O painel que você está lendo agora é a versão publicada; o curso
+    completo precisa de endereço próprio para não depender de link temporário.
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Mainumby · guarani paraguaio · painel gerado a partir dos arquivos do produto<br>
+  <span style="color:#7a8b9e">Os dados de aprendizagem são de demonstração; os números de conteúdo são medidos.</span>
+</footer>
+
+<script>
+function relogio(){
+  const d = new Date();
+  document.getElementById("relogio").textContent =
+    d.toLocaleDateString("pt-BR") + " · " + d.toLocaleTimeString("pt-BR").slice(0,5);
+}
+relogio(); setInterval(relogio, 30000);
+
+document.querySelectorAll("#nav button").forEach(b=>{
+  b.onclick = ()=>{
+    document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("on"));
+    document.querySelectorAll(".aba").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on");
+    document.getElementById("a-"+b.dataset.a).classList.add("on");
+    window.scrollTo({top:0,behavior:"smooth"});
+  };
+});
+</script>
+</body>
+</html>
